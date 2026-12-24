@@ -1510,7 +1510,7 @@ class ODW_Catalog_Filters {
 		}
 
 		// Eine Zeile je Schlagwort; nur neu schreiben, wenn sich etwas ändert.
-		$current = array_values( array_map( 'strval', (array) get_post_meta( $post_id, self::KEYWORD_INDEX, false ) ) );
+		$current = array_map( 'strval', (array) get_post_meta( $post_id, self::KEYWORD_INDEX, false ) );
 		if ( $current !== $values['keywords'] ) {
 			delete_post_meta( $post_id, self::KEYWORD_INDEX );
 			foreach ( $values['keywords'] as $keyword ) {

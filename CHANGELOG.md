@@ -17,6 +17,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   (`@prefix`) aller drei Endpunkte. Harvester, die `odw:`-Angaben über die volle IRI auswerten,
   müssen den neuen Wert übernehmen; die DCAT-AP-Angaben selbst sind nicht betroffen.
 
+### 🐛 Fixed
+- **Aufklappbare Gruppen im Formular reagieren sofort.** „Weitere Einordnung (optional)" und die
+  Gruppen in Tab 4 waren nach dem Laden schon zu sehen, nahmen Klicks aber bis zu 0,4 Sekunden
+  lang nicht an. Der Klick wird jetzt am Dokument abgefangen statt an jedem Button einzeln.
+- **CI wieder grün:** überflüssiges `array_values()` in `ODW_Catalog_Filters::sync_index()`
+  entfernt (neue Regel in PHPStan 2.4); die End-to-End-Tests warten vor der Anmeldung auf den
+  Autofokus von WordPress, der sonst gelegentlich die Eingabe störte.
+
 ---
 
 ## [2.47.10] — 2026-11-26
