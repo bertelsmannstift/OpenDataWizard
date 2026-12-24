@@ -38,6 +38,10 @@ function cfField(metaKey) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/wp-login.php');
+  // wp-login.php setzt 200 ms nach dem Laden selbst den Fokus ins Namensfeld.
+  // Fällt das mitten in die Eingabe, landet das Passwort im Namensfeld und die
+  // Anmeldung scheitert — deshalb erst ausfüllen, wenn der Fokus gesetzt ist.
+  await expect(page.locator('#user_login')).toBeFocused();
   await page.fill('#user_login', ADMIN_USER);
   await page.fill('#user_pass', ADMIN_PASSWORD);
   await page.click('#wp-submit');
@@ -181,6 +185,28 @@ test.describe('Formular', () => {
     // den Optionstext wäre grün, egal welche Optionen das Feld hat.
     await feld.locator('.cf-multiselect__control').click();
     await expect(feld.locator('.cf-multiselect__menu')).toContainText('Umwelt- und Naturschutz');
+  });
+
+  // Der Aufklapp-Button war sichtbar, bevor sein Klick verdrahtet war (bis zu
+  // 400 ms). Der Klick fällt hier genau in den Moment, in dem er erscheint.
+  test('ein Klick auf „Weitere Einordnung" wirkt vom ersten Moment an', async ({ page }) => {
+    await page.addInitScript(() => {
+      new MutationObserver((_, observer) => {
+        const button = document.querySelector('[data-odw-section-toggle="tab1extra"]');
+        if (button) {
+          observer.disconnect();
+          button.click();
+        }
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto('/wp-admin/post-new.php?post_type=odw_dataset');
+
+    await expect(page.locator('.odw-cessda-input')).toBeVisible();
+    await expect(page.locator('[data-odw-section-toggle="tab1extra"]')).toHaveAttribute('aria-expanded', 'true');
+
+    // Und der nächste Klick schließt wieder — der Zustand ist nicht verdreht.
+    await page.locator('[data-odw-section-toggle="tab1extra"]').click();
+    await expect(page.locator('.odw-cessda-input')).toBeHidden();
   });
 
   test('die CESSDA-Vorschläge öffnen sich beim Anklicken', async ({ page }) => {

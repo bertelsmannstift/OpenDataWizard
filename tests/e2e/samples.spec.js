@@ -41,6 +41,10 @@ test('Beispieldaten: laden, nur für die Redaktion, nie im Endpunkt, entfernen',
   test.setTimeout(120_000);
 
   await page.goto('/wp-login.php');
+  // wp-login.php setzt 200 ms nach dem Laden selbst den Fokus ins Namensfeld.
+  // Fällt das mitten in die Eingabe, landet das Passwort im Namensfeld und die
+  // Anmeldung scheitert — deshalb erst ausfüllen, wenn der Fokus gesetzt ist.
+  await expect(page.locator('#user_login')).toBeFocused();
   await page.fill('#user_login', ADMIN_USER);
   await page.fill('#user_pass', ADMIN_PASSWORD);
   await page.click('#wp-submit');
