@@ -7,7 +7,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ---
 
-## [Unreleased]
+## [2.47.11] — 2026-12-24
 
 ### 🔄 Changed
 - **Namensraum der Harvest-Ausgabe geändert.** Das Präfix `odw:` (u. a. `odw:qualityScore`,
