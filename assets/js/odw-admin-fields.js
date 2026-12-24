@@ -390,22 +390,31 @@
 			if ( ! wrapper || ! wrapper.parentNode ) {
 				return;
 			}
-			var key  = 'odw_sec_' + ( btn.getAttribute( 'data-odw-section-toggle' ) || '' );
-			var open = sessionStorage.getItem( key ) === '1'; // Default: collapsed.
+			var open = sessionStorage.getItem( sectionKey( btn ) ) === '1'; // Default: collapsed.
 			applySection( btn, sectionFields( wrapper ), open );
-
-			if ( ! btn.getAttribute( 'data-odw-sec-bound' ) ) {
-				btn.setAttribute( 'data-odw-sec-bound', '1' );
-				btn.addEventListener( 'click', function () {
-					var nowOpen = sessionStorage.getItem( key ) !== '1';
-					try {
-						sessionStorage.setItem( key, nowOpen ? '1' : '0' );
-					} catch ( e ) {} // eslint-disable-line no-empty
-					applySection( btn, sectionFields( wrapper ), nowOpen );
-				} );
-			}
 		} );
 	}
+
+	function sectionKey( btn ) {
+		return 'odw_sec_' + ( btn.getAttribute( 'data-odw-section-toggle' ) || '' );
+	}
+
+	// Der Klick hängt am document, nicht am Button: Carbon Fields fügt die
+	// Buttons erst nach dem Laden ein, initProSection() läuft nur alle 400 ms.
+	// Ein Listener je Button käme bis zu 400 ms zu spät — der Button wäre schon
+	// zu sehen, ein Klick darauf bliebe aber ohne Wirkung.
+	document.addEventListener( 'click', function ( event ) {
+		var btn     = event.target.closest && event.target.closest( '[data-odw-section-toggle]' );
+		var wrapper = btn && btn.closest( '.cf-field' );
+		if ( ! wrapper || ! wrapper.parentNode ) {
+			return;
+		}
+		var nowOpen = sessionStorage.getItem( sectionKey( btn ) ) !== '1';
+		try {
+			sessionStorage.setItem( sectionKey( btn ), nowOpen ? '1' : '0' );
+		} catch ( e ) {} // eslint-disable-line no-empty
+		applySection( btn, sectionFields( wrapper ), nowOpen );
+	} );
 
 	// -------------------------------------------------------------------------
 	// 3. File-size composite widget
